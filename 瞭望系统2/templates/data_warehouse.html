@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能瞭望数据分析处理系统 - 数据仓库</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        
+        /* 顶部导航栏 */
+        .navbar {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .navbar-right {
+            display: flex;
+            align-items: center;
+        }
+        
+        .username {
+            margin-right: 20px;
+            font-weight: 500;
+        }
+        
+        .logout-btn {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        /* 主要内容区域 */
+        .main-content {
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            width: 250px;
+            background-color: white;
+            border-right: 1px solid #e1e5e9;
+            padding: 20px 0;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .nav-item {
+            display: block;
+            padding: 12px 30px;
+            color: #555;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-item:hover {
+            background-color: #f0f2f5;
+            border-left-color: #2a5298;
+        }
+        
+        .nav-item.active {
+            background-color: #f0f2f5;
+            border-left-color: #2a5298;
+            color: #2a5298;
+            font-weight: 500;
+        }
+        
+        /* 内容区域 */
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        .content-header {
+            margin-bottom: 30px;
+        }
+        
+        .content-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1e3c72;
+            margin-bottom: 10px;
+        }
+        
+        .content-subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* 搜索区域 */
+        .search-section {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e1e5e9;
+            margin-bottom: 20px;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+        
+        .search-btn {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(42, 82, 152, 0.3);
+        }
+        
+        /* 筛选区域 */
+        .filter-section {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e1e5e9;
+            margin-bottom: 20px;
+        }
+        
+        .filter-form {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .filter-label {
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .filter-select {
+            padding: 8px 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+        
+        /* 数据列表 */
+        .data-section {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e1e5e9;
+            overflow: hidden;
+        }
+        
+        .data-header {
+            background-color: #f8f9fa;
+            padding: 15px 30px;
+            border-bottom: 1px solid #e1e5e9;
+        }
+        
+        .data-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e3c72;
+        }
+        
+        .data-table-container {
+            overflow-x: auto;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 15px 30px;
+            text-align: left;
+            border-bottom: 1px solid #e1e5e9;
+        }
+        
+        .data-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+            white-space: nowrap;
+        }
+        
+        .data-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        /* 数据项样式 */
+        .data-title-cell {
+            font-weight: 500;
+            color: #2a5298;
+        }
+        
+        .data-url {
+            color: #0066cc;
+            text-decoration: none;
+            font-size: 13px;
+            word-break: break-all;
+        }
+        
+        .data-url:hover {
+            text-decoration: underline;
+        }
+        
+        .data-summary {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.4;
+            max-width: 400px;
+        }
+        
+        .data-date {
+            color: #888;
+            font-size: 13px;
+        }
+        
+        .data-source {
+            color: #28a745;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        /* 分页 */
+        .pagination {
+            padding: 20px 30px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid #e1e5e9;
+            background-color: white;
+            color: #555;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .page-btn:hover {
+            border-color: #2a5298;
+            color: #2a5298;
+        }
+        
+        .page-btn.active {
+            background-color: #2a5298;
+            color: white;
+            border-color: #2a5298;
+        }
+        
+        /* 消息提示样式 */
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+        
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        
+        .alert-danger {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        
+        .alert-info {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #e1e5e9;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .search-form,
+            .filter-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .data-table th,
+            .data-table td {
+                padding: 10px 15px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-brand">智能瞭望数据分析处理系统</div>
+        <div class="navbar-right">
+            <div class="username">欢迎, {{ current_user.username }}</div>
+            <a href="{{ url_for('logout') }}"><button class="logout-btn">退出登录</button></a>
+        </div>
+    </nav>
+    
+    <!-- 主要内容区域 -->
+    <div class="main-content">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <a href="{{ url_for('dashboard') }}" class="nav-item">仪表盘</a>
+            <a href="{{ url_for('crawl_data') }}" class="nav-item">数据抓取</a>
+            <a href="{{ url_for('crawl_results') }}" class="nav-item">抓取结果</a>
+            <a href="{{ url_for('data_warehouse') }}" class="nav-item active">数据仓库</a>
+            <a href="{{ url_for('data_analysis') }}" class="nav-item">数据分析</a>
+            <a href="{{ url_for('scheduled_tasks') }}" class="nav-item">定时任务</a>
+        </aside>
+        
+        <!-- 内容区域 -->
+        <main class="content">
+            <!-- 消息提示 -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            <!-- 内容头部 -->
+            <div class="content-header">
+                <h1 class="content-title">数据仓库</h1>
+                <p class="content-subtitle">管理和查看已抓取的数据</p>
+            </div>
+            
+            <!-- 搜索区域 -->
+            <div class="search-section">
+                <form class="search-form" method="GET">
+                    <input type="text" class="search-input" name="keyword" placeholder="搜索关键词" value="{{ keyword or '' }}">
+                    <button type="submit" class="search-btn">搜索</button>
+                </form>
+            </div>
+            
+            <!-- 筛选区域 -->
+            <div class="filter-section">
+                <form class="filter-form" method="GET">
+                    <input type="hidden" name="keyword" value="{{ keyword or '' }}">
+                    <div class="filter-group">
+                        <label class="filter-label" for="source">数据源:</label>
+                        <select class="filter-select" id="source" name="source">
+                            <option value="">全部</option>
+                            <option value="baidu" {% if source == 'baidu' %}selected{% endif %}>百度搜索</option>
+                            <option value="weibo" {% if source == 'weibo' %}selected{% endif %}>微博热搜</option>
+                            <option value="sina" {% if source == 'sina' %}selected{% endif %}>新浪新闻</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label" for="date_range">日期范围:</label>
+                        <select class="filter-select" id="date_range" name="date_range">
+                            <option value="">全部</option>
+                            <option value="today" {% if date_range == 'today' %}selected{% endif %}>今天</option>
+                            <option value="week" {% if date_range == 'week' %}selected{% endif %}>最近一周</option>
+                            <option value="month" {% if date_range == 'month' %}selected{% endif %}>最近一月</option>
+                            <option value="year" {% if date_range == 'year' %}selected{% endif %}>最近一年</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <button type="submit" class="search-btn">筛选</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- 数据列表 -->
+            <div class="data-section">
+                <div class="data-header">
+                    <div class="data-title">已抓取数据 (共 {{ total_data }} 条)</div>
+                </div>
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>标题</th>
+                                <th>URL</th>
+                                <th>概要</th>
+                                <th>数据源</th>
+                                <th>抓取时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for data in data_list %}  <!-- 使用传递的data_list变量 -->
+                                <tr>
+                                    <td class="data-title-cell">{{ data.title }}</td>
+                                    <td><a href="{{ data.url }}" class="data-url" target="_blank">{{ data.url }}</a></td>
+                                    <td class="data-summary">{{ data.summary }}</td>
+                                    <td class="data-source">
+                                        {% if data.source == 'baidu' %}百度搜索{% endif %}
+                                        {% if data.source == 'weibo' %}微博热搜{% endif %}
+                                        {% if data.source == 'sina' %}新浪新闻{% endif %}
+                                    </td>
+                                    <td class="data-date">{{ data.crawled_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                    <td>
+                                        <form method="POST" action="{{ url_for('delete_data', data_id=data.id) }}" style="display: inline;">
+                                            <button type="submit" class="search-btn" onclick="return confirm('确定要删除这条数据吗？');" style="padding: 6px 12px; font-size: 12px;">删除</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- 分页 -->
+                {% if pagination.pages > 1 %}  <!-- 检查是否需要分页 -->
+                    <div class="pagination">
+                        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                            {% if page_num %}
+                                {% if pagination.page == page_num %}
+                                    <button class="page-btn active">{{ page_num }}</button>
+                                {% else %}
+                                    <a href="{{ url_for('data_warehouse', page=page_num, keyword=keyword, source=source, date_range=date_range) }}">
+                                        <button class="page-btn">{{ page_num }}</button>
+                                    </a>
+                                {% endif %}
+                            {% else %}
+                                <span>...</span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // 添加表格排序功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const tableHeaders = document.querySelectorAll('.data-table th');
+            tableHeaders.forEach(header => {
+                header.style.cursor = 'pointer';
+                header.addEventListener('click', function() {
+                    const columnIndex = Array.from(tableHeaders).indexOf(this);
+                    const table = this.closest('.data-table');
+                    const tbody = table.querySelector('tbody');
+                    const rows = Array.from(tbody.querySelectorAll('tr'));
+                    
+                    // 排序
+                    const sortDirection = this.getAttribute('data-sort') === 'asc' ? 'desc' : 'asc';
+                    
+                    rows.sort((a, b) => {
+                        const aValue = a.cells[columnIndex].textContent.trim();
+                        const bValue = b.cells[columnIndex].textContent.trim();
+                        
+                        if (sortDirection === 'asc') {
+                            return aValue.localeCompare(bValue, 'zh-CN');
+                        } else {
+                            return bValue.localeCompare(aValue, 'zh-CN');
+                        }
+                    });
+                    
+                    // 重置所有表头
+                    tableHeaders.forEach(h => h.removeAttribute('data-sort'));
+                    this.setAttribute('data-sort', sortDirection);
+                    
+                    // 更新表格
+                    rows.forEach(row => tbody.appendChild(row));
+                });
+            });
+        });
+    </script>
+</body>
+</html>

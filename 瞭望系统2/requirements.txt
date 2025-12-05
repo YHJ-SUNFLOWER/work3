@@ -1,0 +1,11 @@
+requests
+beautifulsoup4
+lxml
+flask
+flask-sqlalchemy
+flask-login
+Flask-APScheduler
+python-dotenv
+pandas
+numpy
+openai

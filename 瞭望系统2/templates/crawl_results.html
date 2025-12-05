@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能瞭望数据分析处理系统 - 抓取结果</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        
+        /* 顶部导航栏 */
+        .navbar {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .navbar-right {
+            display: flex;
+            align-items: center;
+        }
+        
+        .username {
+            margin-right: 20px;
+            font-weight: 500;
+        }
+        
+        .logout-btn {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        /* 主要内容区域 */
+        .main-content {
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            width: 250px;
+            background-color: white;
+            border-right: 1px solid #e1e5e9;
+            padding: 20px 0;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .nav-item {
+            display: block;
+            padding: 12px 30px;
+            color: #555;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-item:hover {
+            background-color: #f0f2f5;
+            border-left-color: #2a5298;
+        }
+        
+        .nav-item.active {
+            background-color: #f0f2f5;
+            border-left-color: #2a5298;
+            color: #2a5298;
+            font-weight: 500;
+        }
+        
+        /* 内容区域 */
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        .content-header {
+            margin-bottom: 30px;
+        }
+        
+        .content-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1e3c72;
+            margin-bottom: 10px;
+        }
+        
+        .content-subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* 结果列表 */
+        .results-section {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e1e5e9;
+            overflow: hidden;
+        }
+        
+        .results-header {
+            background-color: #f8f9fa;
+            padding: 15px 30px;
+            border-bottom: 1px solid #e1e5e9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .results-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e3c72;
+        }
+        
+        .save-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        /* 结果项 */
+        .result-item {
+            padding: 20px 30px;
+            border-bottom: 1px solid #e1e5e9;
+            transition: background-color 0.3s ease;
+        }
+        
+        .result-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .result-title {
+            font-weight: 600;
+            color: #2a5298;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+        
+        .result-meta {
+            display: flex;
+            gap: 10px;
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .result-source {
+            color: #28a745;
+            font-weight: 500;
+        }
+        
+        .result-url {
+            color: #0066cc;
+            text-decoration: none;
+            font-size: 13px;
+            margin-bottom: 10px;
+            display: block;
+            word-break: break-all;
+        }
+        
+        .result-url:hover {
+            text-decoration: underline;
+        }
+        
+        .result-summary {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+        
+        .result-image {
+            max-width: 200px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 批量操作 */
+        .batch-actions {
+            background-color: #f8f9fa;
+            padding: 15px 30px;
+            border-top: 1px solid #e1e5e9;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .select-all {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        /* 消息提示样式 */
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+        
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        
+        .alert-danger {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        
+        .alert-info {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #e1e5e9;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .results-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            
+            .result-header {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-brand">智能瞭望数据分析处理系统</div>
+        <div class="navbar-right">
+            <div class="username">欢迎, {{ current_user.username }}</div>
+            <a href="{{ url_for('logout') }}"><button class="logout-btn">退出登录</button></a>
+        </div>
+    </nav>
+    
+    <!-- 主要内容区域 -->
+    <div class="main-content">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <a href="{{ url_for('dashboard') }}" class="nav-item">仪表盘</a>
+            <a href="{{ url_for('crawl_data') }}" class="nav-item">数据抓取</a>
+            <a href="{{ url_for('crawl_results') }}" class="nav-item active">抓取结果</a>
+            <a href="{{ url_for('data_warehouse') }}" class="nav-item">数据仓库</a>
+            <a href="{{ url_for('data_analysis') }}" class="nav-item">数据分析</a>
+            <a href="{{ url_for('scheduled_tasks') }}" class="nav-item">定时任务</a>
+        </aside>
+        
+        <!-- 内容区域 -->
+        <main class="content">
+            <!-- 消息提示 -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            <!-- 内容头部 -->
+            <div class="content-header">
+                <h1 class="content-title">抓取结果</h1>
+                <p class="content-subtitle">查看最新的抓取数据</p>
+            </div>
+            
+            <!-- 结果列表 -->
+            <div class="results-section">
+                <div class="results-header">
+                    <div class="results-title">最新抓取结果 (共 {{ results|length }} 条)</div>
+                </div>
+                
+                <form method="POST" action="{{ url_for('save_results') }}" id="saveForm">
+                {% for result in results %}
+                    <div class="result-item">
+                        <div class="result-header">
+                            <div class="result-title">
+                                <input type="checkbox" name="result_ids" value="{{ result.id }}" class="result-checkbox">
+                                {{ result.title }}
+                            </div>
+                            <div class="result-meta">
+                                <span class="result-source">{{ result.source }}</span>
+                                <span>{{ result.crawled_at.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                            </div>
+                        </div>
+                        <a href="{{ result.url }}" class="result-url" target="_blank">{{ result.url }}</a>
+                        {% if result.cover_url %}
+                            <img src="{{ result.cover_url }}" class="result-image" alt="封面图片">
+                        {% endif %}
+                        <div class="result-summary">{{ result.summary }}</div>
+                    </div>
+                {% endfor %}
+                
+                <div class="batch-actions">
+                    <div class="select-all">
+                        <input type="checkbox" id="selectAll">
+                        <label for="selectAll">全选</label>
+                    </div>
+                    <button type="submit" class="save-btn">保存选中项</button>
+                    <button type="submit" class="save-btn">批量保存到数据仓库</button>
+                </div>
+                </form>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // 全选功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const selectAllCheckbox = document.getElementById('selectAll');
+            
+            if (selectAllCheckbox) {
+                selectAllCheckbox.addEventListener('change', function() {
+                    const checkboxes = document.querySelectorAll('.result-item input[type="checkbox"]');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = this.checked;
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>
